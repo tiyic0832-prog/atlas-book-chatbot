@@ -1,7 +1,3 @@
-"""
-Atlas Book Chatbot — Production Backend
-Stack: Flask · Pinecone · HuggingFace Embeddings · LLaMA 70B via OpenRouter
-"""
 
 import os
 import re
@@ -11,7 +7,6 @@ import traceback
 
 import numpy as np
 import requests
-import spacy
 from flask import Flask, request, jsonify, render_template
 from dotenv import load_dotenv
 from pinecone import Pinecone
@@ -46,7 +41,7 @@ HISTORY_API_URL = "https://cheers.coach/bookish-apis/ai_chat.php"
 app = Flask(__name__)
 app.secret_key = FLASK_SECRET
 
-nlp = spacy.load("en_core_web_sm")
+
 
 # ─────────────────────── GLOBAL STATE ───────────────────────
 chunks:        list = []
@@ -639,20 +634,14 @@ def classify_intent(text: str) -> tuple:
     return ("normal", None)
 
 def classify_query_type(query: str) -> str:
-    """Returns 'book' or 'entity'."""
     if not query:
         return "book"
     q = _norm_key(query)
     if "book" in q or wants_summary(query) or extract_book_topic(query) or extract_topic_anywhere(query):
         return "book"
-    doc    = nlp(query)
-    labels = {e.label_ for e in doc.ents}
-    if any(w in q.split() for w in ("what", "why", "how", "where", "when", "which", "who")):
-        return "entity"
-    if labels & {"PERSON", "ORG", "EVENT", "GPE", "LOC", "WORK_OF_ART", "DATE"}:
+    if any(w in q.split() for w in ("what","why","how","where","when","which","who")):
         return "entity"
     return "book"
-
 def is_off_topic(q: str) -> bool:
     return any(re.search(p, q, re.I) for p in OFF_TOPIC_PATTERNS)
 
@@ -686,10 +675,6 @@ def should_include_history(question: str) -> bool:
     short_cues = {"yes", "yeah", "ok", "okay", "sure", "please", "also", "more",
                   "why", "how", "that", "this", "then", "and"}
     if words[0] in short_cues:
-        return True
-    doc = nlp(q)
-    vague_pronouns = {"he", "him", "his", "she", "her", "it", "they", "them", "that", "this"}
-    if any(t.pos_ == "PRON" and t.text.lower() in vague_pronouns for t in doc):
         return True
     return False
 
