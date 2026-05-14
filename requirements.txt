@@ -1,0 +1,13 @@
+pinecone
+typing_extensions
+sentence_transformers
+spacy
+requests
+dotenv
+flask
+en_core_web_sm
+ragas
+datasets
+langchain
+langchain-anthropic
+ langchain-openai
