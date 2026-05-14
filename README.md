@@ -1,4 +1,4 @@
-# Atlas — AI Book Recommendation Chatbot
+# Atlas AI Book Recommendation Chatbot
 
 RAG-powered chatbot for discovering books by topic, mood, or title.
 
